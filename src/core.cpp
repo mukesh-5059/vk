@@ -10,17 +10,53 @@ Core::Core(){ }
 
 Core::~Core(){
     LOG_INFO("CORE", "Shutting down...");
-    if (m_surface != VK_NULL_HANDLE) {
-        vkDestroySurfaceKHR(m_instance, m_surface, NULL);
-        LOG_INFO("SURFACE", "Destroyed surface (0x%llx)", (unsigned long long)(uintptr_t)m_surface);
-        m_surface = VK_NULL_HANDLE;
-    } else LOG_INFO("SURFACE", "Skipped destroy (null)");
+    vkDestroySurfaceKHR(m_instance, m_surface, NULL);
+    LOG_INFO("SURFACE", "Destroyed surface");
 
-    if (m_instance != VK_NULL_HANDLE) {
-        vkDestroyInstance(m_instance, nullptr);
-        LOG_INFO("INSTANCE", "Destroyed instance (0x%llx)", (unsigned long long)(uintptr_t)m_instance);
-        m_instance = VK_NULL_HANDLE;
-    } else LOG_INFO("INSTANCE", "Skipped destroy (null)");
+    vkDestroyInstance(m_instance, NULL);
+    LOG_INFO("INSTANCE", "Destroyed instance");
+
+    vkDestroyDevice(m_logicalDevice, NULL);
+    LOG_INFO("LOG_DEEVICE", "Destroyed logical device");
+}
+
+void Core::createLogicalDevice(){
+    float qPriorities[] = { 1.0 };
+    VkDeviceQueueCreateInfo queueCreateInfo{
+        .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+        .pNext = NULL,
+        .flags = 0,
+        .queueFamilyIndex = m_queueFamily,
+        .queueCount = 1,
+        .pQueuePriorities = qPriorities
+    };
+
+    std::vector<char*> extensions = {
+        VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+        VK_KHR_SHADER_DRAW_PARAMETERS_EXTENSION_NAME
+    };
+
+    VkPhysicalDeviceFeatures features{
+        .geometryShader = VK_TRUE,
+        .tessellationShader = VK_TRUE
+    };
+
+    VkDeviceCreateInfo deviceCreateInfo{
+        .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
+        .pNext = NULL,
+        .flags = 0,
+        .queueCreateInfoCount = 1,
+        .pQueueCreateInfos = &queueCreateInfo,
+        .enabledLayerCount = 0,
+        .ppEnabledLayerNames = NULL,
+        .enabledExtensionCount = (uint32_t)extensions.size(),
+        .ppEnabledExtensionNames = extensions.data(),
+        .pEnabledFeatures = &features
+    };
+
+    VkResult res = vkCreateDevice(m_physicalDevices.selected()->phyDevice, &deviceCreateInfo, NULL, &m_logicalDevice);
+    VK_CHECK_RESULT(res, "Logical device creation");
+    LOG_INFO("LOG_DEVICE", "Logical device created successfully");
 }
 
 void Core::createInstance(const char* appName){
@@ -109,7 +145,8 @@ void Core::init(const char* appName, const int width, const int height){
     createInstance(appName);
     createSurface();
     m_physicalDevices.init(m_instance, m_surface);
-    int queueFamily = m_physicalDevices.selectDevice(VK_QUEUE_GRAPHICS_BIT);
+    m_queueFamily = m_physicalDevices.selectDevice(VK_QUEUE_GRAPHICS_BIT);
+    createLogicalDevice();
 
     LOG_INFO("CORE", "Initialization complete");
 }

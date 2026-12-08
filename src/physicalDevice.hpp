@@ -3,21 +3,30 @@
 #include<vector>
 #include <vulkan/vulkan_core.h>
 
-
-struct device{
-    VkPhysicalDevice m_phyDevice;
-    VkPhysicalDeviceFeatures m_properties;
+struct Device{
+    VkPhysicalDevice phyDevice;
+    VkPhysicalDeviceFeatures features;
+    VkPhysicalDeviceProperties properties;
+    VkSurfaceCapabilitiesKHR surfaceCapabilities;
+    std::vector<VkPresentModeKHR> presentModes;
+    std::vector<VkQueueFamilyProperties> queueFamilies;
+    std::vector<VkBool32> supportsPresent;
+    std::vector<VkSurfaceFormatKHR> surfaceFormats;
+    VkPhysicalDeviceMemoryProperties memProperties;
 };
 
-class PhysicalDevice{
+class PhysicalDevices{
     public:
-        PhysicalDevice();
-        ~PhysicalDevice();
+        PhysicalDevices();
+        ~PhysicalDevices();
 
-        void init(const VkInstance& instnce, const VkSurfaceKHR& surface);
-        uint32_t selectDevice();
-        const device* selected();
+        void init(const VkInstance& instance, const VkSurfaceKHR& surface);
+        uint32_t selectDevice(VkQueueFlags requiredQueueTypes, bool supportsPresent = true);
+        Device* selected();
     private:
-        std::vector<device> m_devices;
+        void findSurfaceFormats(Device& device, VkSurfaceKHR surface);
+        void findQueueFamilies(Device& device, VkSurfaceKHR surface);
+        bool isSuitable(Device& device);
+        std::vector<Device> m_devices;
         int m_deviceIdx = -1;
 };

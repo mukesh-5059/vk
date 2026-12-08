@@ -1,7 +1,5 @@
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
-#include <cstdlib>
-#include <iostream>
 #include "core.hpp"
 
 int main() {

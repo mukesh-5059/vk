@@ -1,4 +1,5 @@
 #pragma once
+#include "physicalDevice.hpp"
 #include "window.hpp"
 #include <vulkan/vulkan_core.h>
 
@@ -12,7 +13,11 @@ class Core{
     private:
         void createInstance(const char* appName);
         void createSurface();
+        void createLogicalDevice();
+        
         Window m_window;
         VkInstance m_instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_surface = VK_NULL_HANDLE;
+        PhysicalDevices m_physicalDevices;
+        VkDevice logicalDevice = VK_NULL_HANDLE;
 };

@@ -102,11 +102,15 @@ void Core::createSurface(){
     m_surface = m_window.createSurface(m_instance);
 }
 
+
 void Core::init(const char* appName, const int width, const int height){
     LOG_INFO("CORE", "Initializing '%s' (%dx%d)...", appName, width, height);
     m_window.init(appName, width, height);
     createInstance(appName);
     createSurface();
+    m_physicalDevices.init(m_instance, m_surface);
+    int queueFamily = m_physicalDevices.selectDevice(VK_QUEUE_GRAPHICS_BIT);
+
     LOG_INFO("CORE", "Initialization complete");
 }
 

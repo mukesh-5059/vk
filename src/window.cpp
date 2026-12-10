@@ -1,5 +1,6 @@
 #include "window.hpp"
 #include "utils.hpp"
+#include <GLFW/glfw3.h>
 #include <cstdint>
 #include <cstdlib>
 
@@ -93,4 +94,8 @@ VkSurfaceKHR Window::createSurface(VkInstance instance) const {
     VK_CHECK_RESULT(res, "GLFW surface");
     LOG_INFO("SURFACE", "Window surface created (0x%llx)", (unsigned long long)(uintptr_t)surface);
     return surface;
+}
+
+void Window::getFrameBufferSize(int *width, int *height){
+    glfwGetFramebufferSize(m_window, width, height);
 }

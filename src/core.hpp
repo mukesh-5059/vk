@@ -10,6 +10,9 @@ class Core{
         ~Core(){}
 
         void init(const char* appName, Window& window);
+        void freeCmdBuffers(uint32_t n, VkCommandBuffer *buffers);
+        void allocateCmdBuffers(uint32_t n, VkCommandBuffer *buffers);
+        uint32_t getImagesCount(){return m_swapchainImages.size();}
         void cleanup();
     private:
         void createInstance(const char* appName, Window& window);
@@ -21,7 +24,8 @@ class Core{
         VkExtent2D chooseImageExtent(VkSurfaceCapabilitiesKHR cap, int width, int height);
         void createSwapchainImageViews();
         void createSwapchain(int width, int height);
-
+        void createCommandBufferPoll();
+        
 
         VkInstance m_instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_surface = VK_NULL_HANDLE;
@@ -33,4 +37,5 @@ class Core{
         std::vector<VkImageView> m_swapchainImageViews;
         VkFormat m_swapchainImageFormat;
         VkExtent2D m_swapchainExtend;
+        VkCommandPool m_cmdBuffPoll;
 };

@@ -266,6 +266,35 @@ void Core::createSwapchain(int width, int height){
    createSwapchainImageViews();
 }
 
+void Core::createCommandBufferPoll(){
+    VkCommandPoolCreateInfo createCmdBufferPoolInfo{
+        .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+        .pNext = NULL,
+        .flags = 0,
+        .queueFamilyIndex = m_queueFamily
+    };
+    VkResult res = vkCreateCommandPool(m_logicalDevice, &createCmdBufferPoolInfo, NULL, &m_cmdBuffPoll);
+    VK_CHECK_RESULT(res, "command buffer pool creation")
+    LOG_INFO("CMD_BUFFERS", "command buffer pool created for queue family %u", m_queueFamily);
+}
+
+void Core::allocateCmdBuffers(uint32_t n, VkCommandBuffer *buffers){
+    VkCommandBufferAllocateInfo allocCmdBufferInfo{
+        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+        .pNext = NULL,
+        .commandPool = m_cmdBuffPoll,
+        .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+        .commandBufferCount = n
+    };
+    VkResult res = vkAllocateCommandBuffers(m_logicalDevice, &allocCmdBufferInfo, buffers);
+    VK_CHECK_RESULT(res, "command buffer allocation")
+    LOG_INFO("CMD_BUFFERS", "allocated %u command buffers", n);
+}
+
+void Core::freeCmdBuffers(uint32_t n, VkCommandBuffer *buffers){
+    vkFreeCommandBuffers(m_logicalDevice, m_cmdBuffPoll, n, buffers);
+    LOG_INFO("CMD_BUFFERS", "freed %u command buffers", n);
+}
 
 void Core::init(const char* appName, Window&  window){
     LOG_INFO("CORE", "Initializing '%s'...", appName);
@@ -277,6 +306,7 @@ void Core::init(const char* appName, Window&  window){
     int buffWidth, buffHeight;
     window.getFrameBufferSize(&buffWidth, &buffHeight);
     createSwapchain(buffWidth, buffHeight);
+    createCommandBufferPoll();
 
     LOG_INFO("CORE", "Initialization complete");
 }

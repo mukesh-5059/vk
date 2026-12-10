@@ -6,7 +6,7 @@ presentation modes choice
 surface formats choice
 color space choice
 custom memory allocator
-2nd level command buffers
+secondary command buffers
 image of swapchain sharing between queues
 swapchain recreation on window resize
 command buffer usage flags

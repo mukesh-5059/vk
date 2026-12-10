@@ -12,7 +12,8 @@ class Core{
         void init(const char* appName, Window& window);
         void freeCmdBuffers(uint32_t n, VkCommandBuffer *buffers);
         void allocateCmdBuffers(uint32_t n, VkCommandBuffer *buffers);
-        uint32_t getImagesCount(){return m_swapchainImages.size();}
+        uint32_t getSwapchainImagesCount(){return m_swapchainImages.size();}
+        VkImage getSwapchainImage(uint32_t i){return m_swapchainImages[i];}
         void cleanup();
     private:
         void createInstance(const char* appName, Window& window);

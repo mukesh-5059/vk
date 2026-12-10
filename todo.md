@@ -10,3 +10,6 @@ secondary command buffers
 image of swapchain sharing between queues
 swapchain recreation on window resize
 command buffer usage flags
+different image layouts in clear command
+begin command buffer flags
+simplify api commands using wrapper functions

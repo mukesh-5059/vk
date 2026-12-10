@@ -15,6 +15,9 @@ class Application{
         void run();
     private:
         void allocateCommandBuffers();
+        void recordCommandBuffers();
+        void render();
+        
         Core m_coreInstance;
         Window m_window;
         uint32_t m_numSwapchainImages = 0;

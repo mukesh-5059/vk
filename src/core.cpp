@@ -10,6 +10,8 @@
 void Core::cleanup(){
     LOG_INFO("CORE", "Shutting down...");
 
+    vkDestroyCommandPool(m_logicalDevice, m_cmdBuffPoll, NULL);
+    
     for(VkImageView i : m_swapchainImageViews) vkDestroyImageView(m_logicalDevice, i, NULL);
     LOG_INFO("SWAPCHAIN", "Destroyed swapchain image views");
 
@@ -270,7 +272,7 @@ void Core::createCommandBufferPoll(){
     VkCommandPoolCreateInfo createCmdBufferPoolInfo{
         .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
         .pNext = NULL,
-        .flags = 0,
+        .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
         .queueFamilyIndex = m_queueFamily
     };
     VkResult res = vkCreateCommandPool(m_logicalDevice, &createCmdBufferPoolInfo, NULL, &m_cmdBuffPoll);

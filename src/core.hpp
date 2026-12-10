@@ -19,7 +19,7 @@ class Core{
         uint32_t chooseNumImagesForSwapchain(VkSurfaceCapabilitiesKHR cap);
         VkPresentModeKHR choosePresentMode(std::vector<VkPresentModeKHR> modes);
         VkExtent2D chooseImageExtent(VkSurfaceCapabilitiesKHR cap, int width, int height);
-        void createSwapchainImageViews(VkFormat surfaceFormat);
+        void createSwapchainImageViews();
         void createSwapchain(int width, int height);
 
 

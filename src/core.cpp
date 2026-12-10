@@ -189,11 +189,33 @@ VkPresentModeKHR Core::choosePresentMode(std::vector<VkPresentModeKHR> modes){
     return VK_PRESENT_MODE_FIFO_KHR;
 }
 
-void Core::createSwapchainImageViews(VkFormat format){
-    int layerCount = 1, mipLevels = 1;
-    for(VkImage i : m_swapchainImages){
-
+void Core::createSwapchainImageViews(){
+    for(unsigned long i = 0; i < m_swapchainImages.size(); ++i){
+        VkImageViewCreateInfo createImageViewInfo{
+            .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+            .pNext = NULL,
+            .flags = 0,
+            .image = m_swapchainImages[i],
+            .viewType = VK_IMAGE_VIEW_TYPE_2D,
+            .format = m_swapchainImageFormat,
+            .components = {
+                .r = VK_COMPONENT_SWIZZLE_IDENTITY,
+                .g = VK_COMPONENT_SWIZZLE_IDENTITY,
+                .b = VK_COMPONENT_SWIZZLE_IDENTITY,
+                .a = VK_COMPONENT_SWIZZLE_IDENTITY,
+            },
+            .subresourceRange = {
+                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                .baseMipLevel = 0,
+                .levelCount = 1,
+                .baseArrayLayer = 0,
+                .layerCount = 1,
+            }
+        };
+        VkResult res = vkCreateImageView(m_logicalDevice, &createImageViewInfo, NULL, &m_swapchainImageViews[i]);
+        VK_CHECK_RESULT(res, "image views for swapchain images")
     }
+    LOG_INFO("SWAPCAHIN", "Created image vieews for swapchain images");
 }
 
 void Core::createSwapchain(int width, int height){
@@ -241,7 +263,7 @@ void Core::createSwapchain(int width, int height){
 
    res = vkGetSwapchainImagesKHR(m_logicalDevice, m_swapchain, &numImagesCreated, m_swapchainImages.data());
    VK_CHECK_RESULT(res, "swapchain created images handle")
-   createSwapchainImageViews(surfaceFormat.format);
+   createSwapchainImageViews();
 }
 
 

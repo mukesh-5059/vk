@@ -8,4 +8,5 @@ color space choice
 custom memory allocator
 2nd level command buffers
 image of swapchain sharing between queues
-swapchain recreation in window resize
+swapchain recreation on window resize
+command buffer usage flags

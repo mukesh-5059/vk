@@ -6,17 +6,17 @@
 
 class Core{
     public:
-        Core();
-        ~Core();
+        Core(){}
+        ~Core(){}
 
-        void init(const char* appName, const int width, const int height);
-        void run();
+        void init(const char* appName, Window& window);
+        void cleanup();
     private:
-        void createInstance(const char* appName);
-        void createSurface();
+        void createInstance(const char* appName, Window& window);
+        void createSurface(Window& window);
         void createLogicalDevice();
 
-        Window m_window;
+
         VkInstance m_instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_surface = VK_NULL_HANDLE;
         PhysicalDevices m_physicalDevices;

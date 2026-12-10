@@ -5,10 +5,11 @@
 
 class Window{
     public:
-        Window() = default;
-        ~Window();
+        Window(){}
+        ~Window(){}
 
         void init(const char* name, int width, int height);
+        void cleanup();
         bool shouldClose() const;
         void pollEvents() const;
         std::vector<const char*> requiredExtensions() const;

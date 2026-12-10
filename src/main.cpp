@@ -1,9 +1,9 @@
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
-#include "core.hpp"
+#include "app.hpp"
 
 int main() {
-    Core app;
+    Application app;
     app.init("iyan", 1920, 1080);
     app.run();
     return 0;

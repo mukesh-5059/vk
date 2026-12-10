@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <cstdlib>
 
-Window::~Window(){
+void Window::cleanup(){
     if (m_window != nullptr) {
         glfwDestroyWindow(m_window);
         LOG_INFO("WINDOW", "Destroyed window (0x%llx)", (unsigned long long)(uintptr_t)m_window);

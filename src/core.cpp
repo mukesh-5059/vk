@@ -1,23 +1,23 @@
 #include "core.hpp"
 #include "utils.hpp"
+#include "window.hpp"
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-Core::Core(){ }
-
-Core::~Core(){
+void Core::cleanup(){
     LOG_INFO("CORE", "Shutting down...");
+
+    vkDestroyDevice(m_logicalDevice, NULL);
+    LOG_INFO("LOG_DEEVICE", "Destroyed logical device");
+
     vkDestroySurfaceKHR(m_instance, m_surface, NULL);
     LOG_INFO("SURFACE", "Destroyed surface");
 
     vkDestroyInstance(m_instance, NULL);
     LOG_INFO("INSTANCE", "Destroyed instance");
-
-    vkDestroyDevice(m_logicalDevice, NULL);
-    LOG_INFO("LOG_DEEVICE", "Destroyed logical device");
 }
 
 void Core::createLogicalDevice(){
@@ -59,7 +59,7 @@ void Core::createLogicalDevice(){
     LOG_INFO("LOG_DEVICE", "Logical device created successfully");
 }
 
-void Core::createInstance(const char* appName){
+void Core::createInstance(const char* appName, Window& window){
     LOG_INFO("INSTANCE", "Creating Vulkan instance...");
 
     uint32_t loaderApiVersion = VK_API_VERSION_1_0;
@@ -88,7 +88,7 @@ void Core::createInstance(const char* appName){
         LOG_RAW("  - %s [%s]", req, found ? "FOUND" : "MISSING");
     }
 
-    std::vector<const char*> extensions = m_window.requiredExtensions();
+    std::vector<const char*> extensions = window.requiredExtensions();
     // extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
     uint32_t availExtCount = 0;
     vkEnumerateInstanceExtensionProperties(nullptr, &availExtCount, nullptr);
@@ -134,25 +134,18 @@ void Core::createInstance(const char* appName){
     LOG_INFO("INSTANCE", "Vulkan instance created (0x%llx)", (unsigned long long)(uintptr_t)m_instance);
 }
 
-void Core::createSurface(){
-    m_surface = m_window.createSurface(m_instance);
+void Core::createSurface(Window& window){
+    m_surface = window.createSurface(m_instance);
 }
 
 
-void Core::init(const char* appName, const int width, const int height){
-    LOG_INFO("CORE", "Initializing '%s' (%dx%d)...", appName, width, height);
-    m_window.init(appName, width, height);
-    createInstance(appName);
-    createSurface();
+void Core::init(const char* appName, Window&  window){
+    LOG_INFO("CORE", "Initializing '%s'...", appName);
+    createInstance(appName, window);
+    createSurface(window);
     m_physicalDevices.init(m_instance, m_surface);
     m_queueFamily = m_physicalDevices.selectDevice(VK_QUEUE_GRAPHICS_BIT);
     createLogicalDevice();
 
     LOG_INFO("CORE", "Initialization complete");
-}
-
-void Core::run(){
-    LOG_INFO("CORE", "Entering event loop");
-    while (!m_window.shouldClose()) m_window.pollEvents();
-    LOG_INFO("CORE", "Exiting event loop");
 }

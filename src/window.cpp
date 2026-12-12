@@ -5,17 +5,13 @@
 #include <cstdlib>
 
 void Window::cleanup(){
-    if (m_window != nullptr) {
-        glfwDestroyWindow(m_window);
-        LOG_INFO("WINDOW", "Destroyed window (0x%llx)", (unsigned long long)(uintptr_t)m_window);
-        m_window = nullptr;
-    } else LOG_INFO("WINDOW", "Skipped destroy (null)");
+    glfwDestroyWindow(m_window);
+    LOG_INFO("WINDOW", "Destroyed window (0x%llx)", (unsigned long long)(uintptr_t)m_window);
 
-    if (m_glfwInitialized) {
-        glfwTerminate();
-        m_glfwInitialized = false;
-        LOG_INFO("WINDOW", "GLFW terminated");
-    }
+    glfwTerminate();
+    m_glfwInitialized = false;
+    LOG_INFO("WINDOW", "GLFW terminated");
+
 }
 
 void Window::glfwErrorCallback(int error, const char* description){

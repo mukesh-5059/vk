@@ -1,5 +1,6 @@
 #pragma once
 #include "physicalDevice.hpp"
+#include "queue.hpp"
 #include "window.hpp"
 #include <cstdint>
 #include <vulkan/vulkan_core.h>
@@ -14,6 +15,7 @@ class Core{
         void allocateCmdBuffers(uint32_t n, VkCommandBuffer *buffers);
         uint32_t getSwapchainImagesCount(){return m_swapchainImages.size();}
         VkImage getSwapchainImage(uint32_t i){return m_swapchainImages[i];}
+        VulkanQueue* getQueue(){return &m_queue;}
         void cleanup();
     private:
         void createInstance(const char* appName, Window& window);
@@ -39,4 +41,5 @@ class Core{
         VkFormat m_swapchainImageFormat;
         VkExtent2D m_swapchainExtend;
         VkCommandPool m_cmdBuffPoll;
+        VulkanQueue m_queue;
 };

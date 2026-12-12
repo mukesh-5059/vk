@@ -6,6 +6,7 @@
 Application::Application() {}
 
 Application::~Application(){
+    LOG_INFO("APP", "Shutting down...");
     m_coreInstance.freeCmdBuffers(m_numSwapchainImages, m_cmdBuffers.data());
     m_coreInstance.cleanup();
     m_window.cleanup();
@@ -17,7 +18,11 @@ void Application::allocateCommandBuffers(){
 }
 
 void Application::recordCommandBuffers(){
-    VkClearColorValue clearColor{{1.0f, 0.0f, 1.0f, 0.0f }};
+    VkClearColorValue clearColor[4];
+    clearColor[0] = {{0.0f, 0.0f, 0.0f, 0.0f }};
+    clearColor[1] = {{0.1f, 0.0f, 0.0f, 0.0f }};
+    clearColor[2] = {{0.0f, 1.0f, 0.0f, 0.0f }};
+    clearColor[3] = {{0.0f, 0.0f, 1.0f, 0.0f }};
 
     VkImageSubresourceRange imageRange{
         .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
@@ -31,13 +36,13 @@ void Application::recordCommandBuffers(){
         VkCommandBufferBeginInfo bufferBeginInfo{
             .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
             .pNext = NULL,
-            .flags = 0,
+            .flags = VK_COMMAND_BUFFER_USAGE_SIMULTANEOUS_USE_BIT,
             .pInheritanceInfo = NULL //used by secondary cmd buffers
         };
         VkResult res = vkBeginCommandBuffer(m_cmdBuffers[i], &bufferBeginInfo);
         VK_CHECK_RESULT(res, "befin command buffer")
 
-        vkCmdClearColorImage(m_cmdBuffers[i], m_coreInstance.getSwapchainImage(i), VK_IMAGE_LAYOUT_GENERAL, &clearColor, 1, &imageRange);
+        vkCmdClearColorImage(m_cmdBuffers[i], m_coreInstance.getSwapchainImage(i), VK_IMAGE_LAYOUT_GENERAL, &clearColor[i%4], 1, &imageRange);
 
         res = vkEndCommandBuffer(m_cmdBuffers[i]);
         VK_CHECK_RESULT(res, "end command buffer")
@@ -48,12 +53,17 @@ void Application::recordCommandBuffers(){
 void Application::init(const char* name, const int width, const int height){
     m_window.init(name, width, height);
     m_coreInstance.init(name, m_window);
+    m_queue = m_coreInstance.getQueue();
     m_numSwapchainImages = m_coreInstance.getSwapchainImagesCount();
     allocateCommandBuffers();
     recordCommandBuffers();
 }
 
-void render(){}
+void Application::render(){
+    uint32_t imageIdx = m_queue->aquireNextImage();
+    m_queue->submitAsync(m_cmdBuffers[imageIdx]);
+    m_queue->present(imageIdx);
+}
 
 void Application::run(){
     LOG_INFO("APP", "Entering event loop");

@@ -10,8 +10,12 @@
 void Core::cleanup(){
     LOG_INFO("CORE", "Shutting down...");
 
+    m_queue.destroy();
+    LOG_INFO("QUEUE", "Destroyed queue semaphores");
+
     vkDestroyCommandPool(m_logicalDevice, m_cmdBuffPoll, NULL);
-    
+    LOG_INFO("CMD_BUFFERS", "Destroyed command buffer pool");
+
     for(VkImageView i : m_swapchainImageViews) vkDestroyImageView(m_logicalDevice, i, NULL);
     LOG_INFO("SWAPCHAIN", "Destroyed swapchain image views");
 
@@ -309,6 +313,7 @@ void Core::init(const char* appName, Window&  window){
     window.getFrameBufferSize(&buffWidth, &buffHeight);
     createSwapchain(buffWidth, buffHeight);
     createCommandBufferPoll();
+    m_queue.init(m_logicalDevice, m_swapchain, m_queueFamily, 0);
 
     LOG_INFO("CORE", "Initialization complete");
 }

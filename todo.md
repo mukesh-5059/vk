@@ -13,3 +13,5 @@ command buffer usage flags
 different image layouts in clear command
 begin command buffer flags
 simplify api commands using wrapper functions
+every stages in the pipeline(VkPipelineStageFlags)
+present on multiple swapchains using single vkqueuepresent call

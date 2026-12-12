@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core.hpp"
+#include "queue.hpp"
 #include "window.hpp"
 #include <cstdint>
 #include <vector>
@@ -22,4 +23,5 @@ class Application{
         Window m_window;
         uint32_t m_numSwapchainImages = 0;
         std::vector<VkCommandBuffer> m_cmdBuffers;
+        VulkanQueue* m_queue;
 };

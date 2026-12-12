@@ -31,18 +31,55 @@ void Application::recordCommandBuffers(){
         .baseArrayLayer = 0,
         .layerCount = 1,
     };
-
+    VkCommandBufferBeginInfo bufferBeginInfo{
+        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+        .pNext = NULL,
+        .flags = VK_COMMAND_BUFFER_USAGE_SIMULTANEOUS_USE_BIT,
+        .pInheritanceInfo = NULL //used by secondary cmd buffers
+    };
     for(long unsigned i = 0; i < m_cmdBuffers.size(); ++i){
-        VkCommandBufferBeginInfo bufferBeginInfo{
-            .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+        VkImageMemoryBarrier presentToClearBarrier{
+            .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
             .pNext = NULL,
-            .flags = VK_COMMAND_BUFFER_USAGE_SIMULTANEOUS_USE_BIT,
-            .pInheritanceInfo = NULL //used by secondary cmd buffers
+            .srcAccessMask = VK_ACCESS_MEMORY_READ_BIT,
+            .dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
+            .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+            .newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+            .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+            .image = m_coreInstance.getSwapchainImage(i),
+            .subresourceRange = imageRange
         };
+
+        VkImageMemoryBarrier clearToPresentBarrier{
+            .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+            .pNext = NULL,
+            .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
+            .dstAccessMask = VK_ACCESS_MEMORY_READ_BIT,
+            .oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            .newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+            .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+            .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+            .image = m_coreInstance.getSwapchainImage(i),
+            .subresourceRange = imageRange
+        };
+
         VkResult res = vkBeginCommandBuffer(m_cmdBuffers[i], &bufferBeginInfo);
         VK_CHECK_RESULT(res, "befin command buffer")
 
-        vkCmdClearColorImage(m_cmdBuffers[i], m_coreInstance.getSwapchainImage(i), VK_IMAGE_LAYOUT_GENERAL, &clearColor[i%4], 1, &imageRange);
+        vkCmdPipelineBarrier(m_cmdBuffers[i], VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+             0,
+             0, NULL,
+             0, NULL,
+             1, &presentToClearBarrier);
+
+        vkCmdClearColorImage(m_cmdBuffers[i], m_coreInstance.getSwapchainImage(i), VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &clearColor[i%4], 1, &imageRange);
+
+        vkCmdPipelineBarrier(m_cmdBuffers[i], VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
+             0,
+             0, NULL,
+             0, NULL,
+             1, &clearToPresentBarrier);
 
         res = vkEndCommandBuffer(m_cmdBuffers[i]);
         VK_CHECK_RESULT(res, "end command buffer")

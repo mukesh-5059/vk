@@ -9,7 +9,7 @@ struct Device{
     VkPhysicalDeviceProperties properties;
     VkSurfaceCapabilitiesKHR surfaceCapabilities;
     std::vector<VkPresentModeKHR> presentModes;
-    std::vector<VkQueueFamilyProperties> queueFamilies;
+    std::vector<VkQueueFamilyProperties2> queueFamiliyProerties;
     std::vector<VkBool32> supportsPresent;
     std::vector<VkSurfaceFormatKHR> surfaceFormats;
     VkPhysicalDeviceMemoryProperties memProperties;

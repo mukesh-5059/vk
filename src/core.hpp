@@ -1,8 +1,9 @@
 #pragma once
 #include "physicalDevice.hpp"
-#include "queue.hpp"
 #include "window.hpp"
 #include <cstdint>
+#include <shaderc/shaderc.h>
+#include <string>
 #include <vulkan/vulkan_core.h>
 
 class Core{
@@ -15,7 +16,9 @@ class Core{
         void allocateCmdBuffers(uint32_t n, VkCommandBuffer *buffers);
         uint32_t getSwapchainImagesCount(){return m_swapchainImages.size();}
         VkImage getSwapchainImage(uint32_t i){return m_swapchainImages[i];}
-        VulkanQueue* getQueue(){return &m_queue;}
+        VkQueue getQueue(){return m_queue;}
+        VkShaderModule createShaderModule(std::string filename, shaderc_shader_kind shaderKind);
+        void destroyShaderModule(VkShaderModule& shader);
         void cleanup();
     private:
         void createInstance(const char* appName, Window& window);
@@ -28,7 +31,6 @@ class Core{
         void createSwapchainImageViews();
         void createSwapchain(int width, int height);
         void createCommandBufferPoll();
-        
 
         VkInstance m_instance = VK_NULL_HANDLE;
         VkSurfaceKHR m_surface = VK_NULL_HANDLE;
@@ -38,8 +40,9 @@ class Core{
         VkSwapchainKHR m_swapchain = VK_NULL_HANDLE;
         std::vector<VkImage> m_swapchainImages;
         std::vector<VkImageView> m_swapchainImageViews;
+        std::vector<VkSemaphore> m_renderCompleteSeamphores;
         VkFormat m_swapchainImageFormat;
         VkExtent2D m_swapchainExtend;
         VkCommandPool m_cmdBuffPoll;
-        VulkanQueue m_queue;
+        VkQueue m_queue;
 };

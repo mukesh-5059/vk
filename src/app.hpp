@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core.hpp"
-#include "queue.hpp"
 #include "window.hpp"
 #include <cstdint>
 #include <vector>
@@ -18,10 +17,12 @@ class Application{
         void allocateCommandBuffers();
         void recordCommandBuffers();
         void render();
-        
+
         Core m_coreInstance;
         Window m_window;
         uint32_t m_numSwapchainImages = 0;
         std::vector<VkCommandBuffer> m_cmdBuffers;
-        VulkanQueue* m_queue;
+        VkQueue m_queue;
+        VkShaderModule m_vertex;
+        VkShaderModule m_fragment;
 };

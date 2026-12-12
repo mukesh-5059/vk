@@ -7,6 +7,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(Vulkan_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/includes")
 find_package(Vulkan REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SHADERC REQUIRED IMPORTED_TARGET shaderc)
 
 set(GLFW_STATIC_LIB "${CMAKE_CURRENT_SOURCE_DIR}/../../Libraries/glfw-3.4/build/src/libglfw3.a")
 if(NOT EXISTS "${GLFW_STATIC_LIB}")
@@ -28,6 +30,7 @@ target_include_directories(vk PRIVATE
 target_link_libraries(vk PRIVATE
     "${GLFW_STATIC_LIB}"
     Vulkan::Vulkan
+    PkgConfig::SHADERC
     dl
     pthread
     m

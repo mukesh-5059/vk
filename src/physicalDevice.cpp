@@ -21,14 +21,14 @@ PhysicalDevices::~PhysicalDevices() {}
 
 void PhysicalDevices::findQueueFamilies(Device& device, VkSurfaceKHR surface){
     uint32_t c = 0;
-    vkGetPhysicalDeviceQueueFamilyProperties(device.phyDevice, &c, NULL);
-    device.queueFamilies.resize(c);
+    vkGetPhysicalDeviceQueueFamilyProperties2(device.phyDevice, &c, NULL);
+    device.queueFamiliyProerties.resize(c);
     device.supportsPresent.resize(c);
-    vkGetPhysicalDeviceQueueFamilyProperties(device.phyDevice, &c, device.queueFamilies.data());
+    vkGetPhysicalDeviceQueueFamilyProperties2(device.phyDevice, &c, device.queueFamiliyProerties.data());
 
     LOG_RAW("  Queue families (%u):", c);
     for (uint32_t i = 0; i < c; ++i) {
-        const VkQueueFamilyProperties& qf = device.queueFamilies[i];
+        const VkQueueFamilyProperties& qf = device.queueFamiliyProerties[i].queueFamilyProperties;
         VkBool32 presentSupport = VK_FALSE;
         VkResult res = vkGetPhysicalDeviceSurfaceSupportKHR(device.phyDevice, i, surface, &presentSupport);
         VK_CHECK_RESULT(res, "Surface support query");
@@ -118,8 +118,8 @@ uint32_t PhysicalDevices::selectDevice(VkQueueFlags requiredQueueTypes, bool sup
     LOG_INFO("PHY_DEVICE", "Selecting physical device...");
     for (uint32_t i = 0; i < m_devices.size(); ++i) {
         Device& dev = m_devices[i];
-        for(unsigned long j = 0; j < dev.queueFamilies.size(); ++i){
-            VkQueueFamilyProperties& qf = dev.queueFamilies[j];
+        for(unsigned long j = 0; j < dev.queueFamiliyProerties.size(); ++i){
+            VkQueueFamilyProperties& qf = dev.queueFamiliyProerties[j].queueFamilyProperties;
             if((qf.queueFlags & requiredQueueTypes) && dev.supportsPresent[i] == supportsPresent){
                 m_deviceIdx = i;
                 int queueFamily = j;

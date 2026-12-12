@@ -1,12 +1,14 @@
 #include "app.hpp"
 #include "utils.hpp"
-#include <cstdint>
+#include <shaderc/shaderc.h>
 #include <vulkan/vulkan_core.h>
 
 Application::Application() {}
 
 Application::~Application(){
     LOG_INFO("APP", "Shutting down...");
+    m_coreInstance.destroyShaderModule(m_vertex);
+    m_coreInstance.destroyShaderModule(m_fragment);
     m_coreInstance.freeCmdBuffers(m_numSwapchainImages, m_cmdBuffers.data());
     m_coreInstance.cleanup();
     m_window.cleanup();
@@ -92,14 +94,14 @@ void Application::init(const char* name, const int width, const int height){
     m_coreInstance.init(name, m_window);
     m_queue = m_coreInstance.getQueue();
     m_numSwapchainImages = m_coreInstance.getSwapchainImagesCount();
+    m_vertex = m_coreInstance.createShaderModule("shader.vert", shaderc_vertex_shader);
+    m_fragment = m_coreInstance.createShaderModule("shader.frag", shaderc_fragment_shader);
     allocateCommandBuffers();
     recordCommandBuffers();
 }
 
 void Application::render(){
-    uint32_t imageIdx = m_queue->aquireNextImage();
-    m_queue->submitAsync(m_cmdBuffers[imageIdx]);
-    m_queue->present(imageIdx);
+
 }
 
 void Application::run(){

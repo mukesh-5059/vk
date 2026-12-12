@@ -10,8 +10,8 @@
 void Core::cleanup(){
     LOG_INFO("CORE", "Shutting down...");
 
-    m_queue.destroy();
-    LOG_INFO("QUEUE", "Destroyed queue semaphores");
+    for(unsigned long i = 0; i<m_renderCompleteSeamphores.size(); ++i) vkDestroySemaphore(m_logicalDevice, m_renderCompleteSeamphores[i], NULL);
+    LOG_INFO("SWAPCHAIN", "Destroyed render complete semaphores");
 
     vkDestroyCommandPool(m_logicalDevice, m_cmdBuffPoll, NULL);
     LOG_INFO("CMD_BUFFERS", "Destroyed command buffer pool");
@@ -22,11 +22,11 @@ void Core::cleanup(){
     vkDestroySwapchainKHR(m_logicalDevice, m_swapchain, NULL);
     LOG_INFO("SWAPCHAIN", "Destroyed swapchain");
 
-    vkDestroyDevice(m_logicalDevice, NULL);
-    LOG_INFO("LOG_DEEVICE", "Destroyed logical device");
-
     vkDestroySurfaceKHR(m_instance, m_surface, NULL);
     LOG_INFO("SURFACE", "Destroyed surface");
+
+    vkDestroyDevice(m_logicalDevice, NULL);
+    LOG_INFO("LOG_DEEVICE", "Destroyed logical device");
 
     vkDestroyInstance(m_instance, NULL);
     LOG_INFO("INSTANCE", "Destroyed instance");
@@ -35,7 +35,7 @@ void Core::cleanup(){
 void Core::createInstance(const char* appName, Window& window){
     LOG_INFO("INSTANCE", "Creating Vulkan instance...");
 
-    uint32_t loaderApiVersion = VK_API_VERSION_1_0;
+    uint32_t loaderApiVersion = VK_API_VERSION_1_4;
     VkResult res = vkEnumerateInstanceVersion(&loaderApiVersion);
     VK_CHECK_RESULT(res, "API version");
     LOG_INFO("INSTANCE", "Loader API version: %u.%u.%u",
@@ -83,7 +83,7 @@ void Core::createInstance(const char* appName, Window& window){
         .applicationVersion = VK_MAKE_API_VERSION(0, 1, 0, 0),
         .pEngineName = "iyan engine",
         .engineVersion = VK_MAKE_API_VERSION(0, 1, 0, 0),
-        .apiVersion = VK_API_VERSION_1_0
+        .apiVersion = VK_API_VERSION_1_4
     };
     LOG_INFO("INSTANCE", "AppInfo: app='%s', engine='%s', requested API=%u.%u.%u",
         appInfo.pApplicationName,
@@ -122,19 +122,33 @@ void Core::createLogicalDevice(){
         .pQueuePriorities = qPriorities
     };
 
-    std::vector<char*> extensions = {
-        VK_KHR_SWAPCHAIN_EXTENSION_NAME,
-        VK_KHR_SHADER_DRAW_PARAMETERS_EXTENSION_NAME
+    std::vector<char*> extensions = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
+
+    VkPhysicalDeviceVulkan14Features vk14Features{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
+        .pNext = NULL,
     };
 
-    VkPhysicalDeviceFeatures features{
-        .geometryShader = VK_TRUE,
-        .tessellationShader = VK_TRUE
+    VkPhysicalDeviceVulkan13Features vk13Features{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+        .pNext = &vk14Features,
+        .synchronization2 = VK_TRUE,
+        .dynamicRendering = VK_TRUE
+    };
+
+    VkPhysicalDeviceVulkan12Features vk12Features{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
+        .pNext = &vk13Features,
+        .timelineSemaphore = VK_TRUE
+    };
+    VkPhysicalDeviceFeatures2 features{
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+        .pNext = &vk12Features
     };
 
     VkDeviceCreateInfo deviceCreateInfo{
         .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
-        .pNext = NULL,
+        .pNext = &features,
         .flags = 0,
         .queueCreateInfoCount = 1,
         .pQueueCreateInfos = &queueCreateInfo,
@@ -142,12 +156,14 @@ void Core::createLogicalDevice(){
         .ppEnabledLayerNames = NULL,
         .enabledExtensionCount = (uint32_t)extensions.size(),
         .ppEnabledExtensionNames = extensions.data(),
-        .pEnabledFeatures = &features
+        .pEnabledFeatures = NULL
     };
 
     VkResult res = vkCreateDevice(m_physicalDevices.selected()->phyDevice, &deviceCreateInfo, NULL, &m_logicalDevice);
     VK_CHECK_RESULT(res, "Logical device creation");
-    LOG_INFO("LOG_DEVICE", "Logical device created successfully");
+    vkGetDeviceQueue(m_logicalDevice, m_queueFamily, 0, &m_queue);
+    LOG_INFO("LOG_DEVICE", "Logical device and a queue created successfully");
+
 }
 
 VkSurfaceFormatKHR Core::chooseSurfaceFormatAndColorspace(std::vector<VkSurfaceFormatKHR>& surfaceFormats){
@@ -270,6 +286,18 @@ void Core::createSwapchain(int width, int height){
    res = vkGetSwapchainImagesKHR(m_logicalDevice, m_swapchain, &numImagesCreated, m_swapchainImages.data());
    VK_CHECK_RESULT(res, "swapchain created images handle")
    createSwapchainImageViews();
+
+   m_renderCompleteSeamphores.resize(numImagesCreated);
+   VkSemaphoreCreateInfo createSemaphoreInfo{
+       .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
+       .pNext = NULL,
+       .flags = 0
+   };
+   for(uint32_t i = 0; i<numImagesCreated; ++i){
+       res = vkCreateSemaphore(m_logicalDevice, &createSemaphoreInfo, NULL, &m_renderCompleteSeamphores[i]);
+       VK_CHECK_RESULT(res, "create present semaphore")
+   }
+   LOG_INFO("SWAPCHAIN", "Created render complete semaphores");
 }
 
 void Core::createCommandBufferPoll(){
@@ -313,7 +341,6 @@ void Core::init(const char* appName, Window&  window){
     window.getFrameBufferSize(&buffWidth, &buffHeight);
     createSwapchain(buffWidth, buffHeight);
     createCommandBufferPoll();
-    m_queue.init(m_logicalDevice, m_swapchain, m_queueFamily, 0);
 
     LOG_INFO("CORE", "Initialization complete");
 }

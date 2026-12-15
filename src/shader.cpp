@@ -13,7 +13,7 @@ void Core::destroyShaderModule(VkShaderModule& shader){
 }
 
 VkShaderModule Core::createShaderModule(std::string filename, shaderc_shader_kind shaderKind){
-    std::string path = "src/shaders/" + filename;
+    std::string path = "shaders/" + filename;
     std::string src = readTextFile(path);
     shaderc::Compiler compiler;
     shaderc::CompileOptions opts;

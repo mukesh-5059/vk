@@ -31,6 +31,7 @@ class Core{
         void createSwapchainImageViews();
         void createSwapchain(int width, int height);
         void destroySwapchain();
+        void createSyncObjects();
         void createCommandBufferPoll();
 
         VkInstance m_instance = VK_NULL_HANDLE;

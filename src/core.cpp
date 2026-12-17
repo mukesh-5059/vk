@@ -159,80 +159,6 @@ void Core::createLogicalDevice(){
 
 }
 
-VkSurfaceFormatKHR Core::chooseSurfaceFormatAndColorspace(std::vector<VkSurfaceFormatKHR>& surfaceFormats){
-    LOG_INFO("SWAPCHAIN", "Selecting surface formats and color space");
-    for(VkSurfaceFormatKHR i : surfaceFormats){
-        if((i.format == VK_FORMAT_B8G8R8A8_SRGB) && (i.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)){
-            LOG_INFO("SWAPCHAIN", "Selected BGRA 32bits per pixel format");
-            LOG_INFO("SWAPCHAIN", "Selected SRGB non linear color space");
-            return i;
-        }
-    }
-    return surfaceFormats[0];
-}
-
-uint32_t Core::chooseNumImagesForSwapchain(VkSurfaceCapabilitiesKHR cap){
-    uint32_t reqCount = cap.minImageCount + 1;
-    uint32_t final = 0;
-
-    if((cap.maxImageCount > 0) && (reqCount > cap.maxImageCount)) final = cap.maxImageCount;
-    else final = reqCount;
-
-    LOG_INFO("SWAPCHAIN", "Image request: min %d | max: %d | final: %d", cap.minImageCount, cap.maxImageCount, final);
-    return final;
-}
-
-VkExtent2D Core::chooseImageExtent(VkSurfaceCapabilitiesKHR cap, int width, int height){
-    VkExtent2D glfwExtent{(uint32_t)width, (uint32_t)height};
-    LOG_INFO("SWAPCHAIN", "Image extents: ");
-    LOG_RAW("   -Min: %ux%u", cap.minImageExtent.width, cap.minImageExtent.height);
-    LOG_RAW("   -Max: %ux%u", cap.maxImageExtent.width, cap.maxImageExtent.height);
-    LOG_RAW("   -Current: %ux%u", cap.currentExtent.width, cap.currentExtent.height);
-    LOG_RAW("   -GLFW: %ux%u", glfwExtent.width, glfwExtent.height);
-
-    if(cap.currentExtent.width < cap.maxImageExtent.width) return cap.currentExtent;
-    else if(glfwExtent.width < cap.maxImageExtent.width) return glfwExtent;
-    else return cap.maxImageExtent;
-}
-
-VkPresentModeKHR Core::choosePresentMode(std::vector<VkPresentModeKHR> modes){
-    for(VkPresentModeKHR i : modes) if(i == VK_PRESENT_MODE_MAILBOX_KHR){
-            LOG_INFO("SWAPCHAIN", "Selected mailbox present mode");
-            return i;
-        }
-    LOG_INFO("SWAPCHAIN", "Selected fifo present mode");
-    return VK_PRESENT_MODE_FIFO_KHR;
-}
-
-void Core::createSwapchainImageViews(){
-    for(unsigned long i = 0; i < m_swapchainImages.size(); ++i){
-        VkImageViewCreateInfo createImageViewInfo{
-            .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
-            .pNext = NULL,
-            .flags = 0,
-            .image = m_swapchainImages[i],
-            .viewType = VK_IMAGE_VIEW_TYPE_2D,
-            .format = m_swapchainImageFormat,
-            .components = {
-                .r = VK_COMPONENT_SWIZZLE_IDENTITY,
-                .g = VK_COMPONENT_SWIZZLE_IDENTITY,
-                .b = VK_COMPONENT_SWIZZLE_IDENTITY,
-                .a = VK_COMPONENT_SWIZZLE_IDENTITY,
-            },
-            .subresourceRange = {
-                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                .baseMipLevel = 0,
-                .levelCount = 1,
-                .baseArrayLayer = 0,
-                .layerCount = 1,
-            }
-        };
-        VkResult res = vkCreateImageView(m_logicalDevice, &createImageViewInfo, NULL, &m_swapchainImageViews[i]);
-        VK_CHECK_RESULT(res, "image views for swapchain images")
-    }
-    LOG_INFO("SWAPCAHIN", "Created image vieews for swapchain images");
-}
-
 void Core::createCommandBufferPoll(){
     VkCommandPoolCreateInfo createCmdBufferPoolInfo{
         .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
@@ -273,7 +199,7 @@ void Core::init(const char* appName, Window&  window){
     int buffWidth, buffHeight;
     window.getFrameBufferSize(&buffWidth, &buffHeight);
     createSwapchain(buffWidth, buffHeight);
-    
+    createSyncObjects();
     createCommandBufferPoll();
 
     LOG_INFO("CORE", "Initialization complete");

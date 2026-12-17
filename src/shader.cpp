@@ -8,10 +8,6 @@
 #include <string>
 #include <vulkan/vulkan_core.h>
 
-void Core::destroyShaderModule(VkShaderModule& shader){
-    vkDestroyShaderModule(m_logicalDevice, shader, NULL);
-}
-
 VkShaderModule Core::createShaderModule(std::string filename, shaderc_shader_kind shaderKind){
     std::string path = "shaders/" + filename;
     std::string src = readTextFile(path);

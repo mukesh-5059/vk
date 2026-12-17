@@ -16,3 +16,4 @@ simplify api commands using wrapper functions
 every stages in the pipeline(VkPipelineStageFlags)
 present on multiple swapchains using single vkqueuepresent call
 more on different memory barriers(general, command, image)
+depth testing

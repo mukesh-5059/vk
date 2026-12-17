@@ -23,6 +23,5 @@ class Application{
         uint32_t m_numSwapchainImages = 0;
         std::vector<VkCommandBuffer> m_cmdBuffers;
         VkQueue m_queue;
-        VkShaderModule m_vertex;
-        VkShaderModule m_fragment;
+        VkPipeline m_pipeline;
 };

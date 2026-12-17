@@ -18,7 +18,7 @@ class Core{
         VkImage getSwapchainImage(uint32_t i){return m_swapchainImages[i];}
         VkQueue getQueue(){return m_queue;}
         VkShaderModule createShaderModule(std::string filename, shaderc_shader_kind shaderKind);
-        void destroyShaderModule(VkShaderModule& shader);
+        VkPipeline createPipeline(VkShaderModule vertex, VkShaderModule fragment);
         void cleanup();
     private:
         void createInstance(const char* appName, Window& window);
@@ -30,6 +30,7 @@ class Core{
         VkExtent2D chooseImageExtent(VkSurfaceCapabilitiesKHR cap, int width, int height);
         void createSwapchainImageViews();
         void createSwapchain(int width, int height);
+        void destroySwapchain();
         void createCommandBufferPoll();
 
         VkInstance m_instance = VK_NULL_HANDLE;
